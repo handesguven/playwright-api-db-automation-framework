@@ -1,0 +1,361 @@
+{
+  "info": {
+    "_postman_id": "6e0a9eb8-c272-40b3-8514-c5fa23721b48",
+    "name": "Customer Management API - Automation Testing",
+    "description": "A REST API testing project focused on Customer Management operations using Postman, Playwright with JavaScript, and PostgreSQL.\n\nThe project will cover CRUD operations (GET, POST, PUT, PATCH, DELETE), positive and negative test scenarios, response validation, and SQL database verification.\n\nAutomated testing and CI/CD integration will be implemented using Playwright and GitHub Actions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "32599929"
+  },
+  "item": [
+    {
+      "name": "01 - POST Customers",
+      "item": [
+        {
+          "name": "POST - Create Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Customer created successfully - 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "",
+                  "    if (pm.response.code === 201) {",
+                  "    const responseBody = pm.response.json();",
+                  "",
+                  "    pm.environment.set(\"customerId\", responseBody.id);",
+                  "}",
+                  "});",
+                  "",
+                  "pm.test(\"Created customer should have a valid ID\", function () {",
+                  "    const responseBody = pm.response.json();",
+                  "",
+                  "    pm.expect(responseBody.id).to.be.a(\"number\");",
+                  "    pm.expect(responseBody.id).to.be.greaterThan(0);",
+                  "",
+                  "    if (pm.response.code === 201) {",
+                  "    const responseBody = pm.response.json();",
+                  "",
+                  "    pm.environment.set(\"customerId\", responseBody.id);",
+                  "}",
+                  "});",
+                  "",
+                  "pm.test(\"Created customer data should match request\", function () {",
+                  "    const responseBody = pm.response.json();",
+                  "    const requestBody = JSON.parse(",
+                  "        pm.variables.replaceIn(pm.request.body.raw)",
+                  "    );",
+                  "",
+                  "    pm.expect(responseBody.first_name).to.eql(requestBody.firstName);",
+                  "    pm.expect(responseBody.last_name).to.eql(requestBody.lastName);",
+                  "    pm.expect(responseBody.email).to.eql(requestBody.email);",
+                  "});",
+                  "",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Hazel\",\n  \"lastName\": \"Guven\",\n  \"email\": \"customer-{{$guid}}@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST - Duplicate Customer Email (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Duplicate email returns 409\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has correct error message\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.error).to.eql(\"Customer email already exists\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Emma\",\n  \"lastName\": \"Wilson\",\n  \"email\": \"john@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02- GET Customers",
+      "item": [
+        {
+          "name": "GET - List All Customers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"GET customers returns 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body should be an empty array\", function () {",
+                  "    const responseBody = pm.response.json();",
+                  "",
+                  "    pm.expect(responseBody).to.be.an(\"array\");",
+                  "    pm.expect(responseBody).not.to.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Customer by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"GET customer by ID returns 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Customer ID should match requested ID\", function () {",
+                  "    const responseBody = pm.response.json();",
+                  "",
+                  "    const requestedId = Number(",
+                  "        pm.environment.get(\"customerId\")",
+                  "    );",
+                  "            ",
+                  "",
+                  "    pm.expect(responseBody.id).to.eql(requestedId);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "{{customerId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Customer Not Found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Customer not found returns 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message should be correct\", function () {",
+                  "    const responseBody = pm.response.json();",
+                  "",
+                  "    pm.expect(responseBody.error).to.eql(\"Customer not found\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET - Invalid Customer ID (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid customer returns 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Error message should be correct\", function () {",
+                  "    const responseBody = pm.response.json();",
+                  "",
+                  "    pm.expect(responseBody.error).to.eql(\"Invalid customer ID\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/customers/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers",
+                "abc"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Contains API test scenarios for retrieving customer records, including individual customer lookup, customer listing, response status validation, and JSON response verification."
+    },
+    {
+      "name": "03- Data-Driven Negative Tests",
+      "item": [
+        {
+          "name": "POST - Missing Required Fields (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Missing required fields returns 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test(\"Required fields error message is correct\", function () {",
+                  "    const responseBody = pm.response.json();",
+                  "",
+                  "    pm.expect(responseBody.error).to.eql(",
+                  "        \"First name, last name and email are required\"",
+                  "    );",
+                  "});",
+                  "",
+                  "console.log(\"Executed scenario:\", pm.iterationData.get(\"scenario\"));",
+                  "",
+                  "pm.test(\"Correct field is missing for this scenario\", function () {",
+                  "    const resolvedBody = JSON.parse(",
+                  "        pm.variables.replaceIn(pm.request.body.raw)",
+                  "    );",
+                  "",
+                  "    const scenario = pm.iterationData.get(\"scenario\");",
+                  "",
+                  "    if (scenario === \"Missing First Name\") {",
+                  "        pm.expect(resolvedBody).to.not.have.property(\"firstName\");",
+                  "    } else if (scenario === \"Missing Last Name\") {",
+                  "        pm.expect(resolvedBody).to.not.have.property(\"lastName\");",
+                  "    } else if (scenario === \"Missing Email\") {",
+                  "        pm.expect(resolvedBody).to.not.have.property(\"email\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{{requestBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

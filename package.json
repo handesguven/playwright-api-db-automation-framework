@@ -1,0 +1,22 @@
+{
+  "name": "playwright-api-db-automation-framework",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "index.js",
+ "scripts": {
+  "test:api": "newman run customer-management.postman_collection.json --folder \"01 - POST Customers\" --folder \"02- GET Customers\" --env-var \"baseUrl=http://localhost:3000\"",
+  "test:negative": "newman run customer-management.postman_collection.json --folder \"POST - Missing Required Fields (400)\" --env-var \"baseUrl=http://localhost:3000\" --iteration-data testData/missingFields.json"
+},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3"
+  }
+}

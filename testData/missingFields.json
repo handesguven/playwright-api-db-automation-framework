@@ -1,0 +1,14 @@
+[
+  {
+    "scenario": "Missing First Name",
+    "requestBody": "{\"lastName\":\"Wilson\",\"email\":\"emma@example.com\"}"
+  },
+  {
+    "scenario": "Missing Last Name",
+    "requestBody": "{\"firstName\":\"Emma\",\"email\":\"emma@example.com\"}"
+  },
+  {
+    "scenario": "Missing Email",
+    "requestBody": "{\"firstName\":\"Emma\",\"lastName\":\"Wilson\"}"
+  }
+]
